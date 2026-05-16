@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -13,7 +15,7 @@ use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens;
 
@@ -21,6 +23,7 @@ class User extends Authenticatable
     use HasFactory;
 
     use HasProfilePhoto;
+
     /*
      * Trait collision: Laravel\Jetstream\HasTeams and Spatie\Permission\HasRoles
      * both define teams(). Jetstream's teams() is the canonical Eloquent
@@ -33,7 +36,6 @@ class User extends Authenticatable
         HasRoles::teams as spatieTeams;
     }
     use Notifiable;
-
     use TwoFactorAuthenticatable;
 
     /**
@@ -128,5 +130,17 @@ class User extends Authenticatable
     public function hasTwoFactorEnabled(): bool
     {
         return ! is_null($this->two_factor_confirmed_at);
+    }
+
+    /**
+     * Filament 5 gate. Returning true here delegates the panel-specific
+     * authorization to our middleware chain (EnsureSuperAdmin /
+     * EnsureGestorRole + RejectBlockedGestor), which is the canonical
+     * Principle II enforcement layer. Filament's own check would otherwise
+     * 403 in non-local environments before our middleware runs.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return true;
     }
 }
