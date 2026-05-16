@@ -37,19 +37,28 @@ Convenções:
 | `brand_secondary_color` | varchar(7) | nullable | **novo** |
 | `brand_logo_path` | varchar | nullable | **novo** — disk `public` |
 | `support_whatsapp` | varchar | nullable | **novo** — número E.164 (FR-015) |
+| `default_split_super_admin_pct` | smallint | nullable, check 0..100 | **novo** — per-Gestor default split SuperAdmin (FR-025 nível 2) |
+| `default_split_gestor_pct` | smallint | nullable, check 0..100 | **novo** — per-Gestor default split Gestor |
+| `default_split_affiliate_pct` | smallint | nullable, check 0..100 | **novo** — per-Gestor default split Afiliado |
 | `created_at` / `updated_at` | timestamp | | já existem |
 
 **Índices**: já existe `(user_id)`. Novo: `unique partial idx where is_matriz = true`
 (só uma Matriz no banco).
 
 **Migration adicional**: `add_branding_to_teams_table`,
-`add_blocked_status_to_teams_table`.
+`add_blocked_status_to_teams_table`, `add_default_split_to_teams_table` (T201).
 
 **Invariantes**:
 
 - Exatamente uma Team com `is_matriz = true`.
 - `is_blocked = true` impede o login do User dono (Gestor) — middleware
   `RejectBlockedGestor`.
+- **Default-split tri-state (FR-025 nível 2)**: as três colunas
+  `default_split_*_pct` formam um conjunto. Ou todas as três são NULL (nesse
+  caso `ResolveSplit` cai para o global_default — nível 3), ou todas as três
+  são NOT NULL e a soma é exatamente 100. Validado em check constraint composta
+  e em `Actions\Admin\SetGestorDefaultSplit`. Matriz NÃO carrega defaults (são
+  sempre NULL na Matriz).
 
 ---
 

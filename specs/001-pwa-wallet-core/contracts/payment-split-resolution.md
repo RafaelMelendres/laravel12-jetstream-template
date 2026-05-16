@@ -16,8 +16,15 @@ Input:
   payment->subscription->originating_gestor_team_id  (nullable)
   payment->subscription->originating_affiliate_user_id  (nullable)
   payment->applied_coupon  (nullable)
-  PlatformLimit: super_admin_default_split_pct (numeric)
-                 gestor_default_split_pct      (numeric, default por instalação)
+  Gestor team default split columns (on Team table, when originating_gestor_team is set):
+    teams.default_split_super_admin_pct
+    teams.default_split_gestor_pct
+    teams.default_split_affiliate_pct
+    (tri-state: all NULL → fall through to global; all NOT NULL → use; sum must be 100)
+  PlatformLimit (global default — nível 3):
+    split_super_admin_default_pct  (default 30)
+    split_gestor_default_pct       (default 60)
+    split_affiliate_default_pct    (default 10)
 ```
 
 ## Algoritmo
@@ -33,13 +40,14 @@ function resolveSplit(Payment $payment): array<PaymentSplit> {
         $sa_pct = $coupon->split_super_admin_pct;
         $gestor_pct = $coupon->split_gestor_pct;
         $aff_pct = $coupon->split_affiliate_pct;
-    } else if ($payment->subscription->originating_gestor_team_id
-               && $gestor->default_split_pct !== null) {
+    } else if ($team = $payment->subscription->originating_gestor_team
+               && $team->default_split_super_admin_pct !== null) {
         $level = 'gestor_default';
-        // gestor define os 3 percentuais ao se cadastrar
-        $sa_pct = $gestor->default_super_admin_pct;
-        $gestor_pct = $gestor->default_gestor_pct;
-        $aff_pct = $gestor->default_affiliate_pct;
+        // O Gestor configura os 3 percentuais no Team dele (não no User).
+        // Tri-state: ou os 3 são NULL (fall through), ou os 3 são NOT NULL.
+        $sa_pct = $team->default_split_super_admin_pct;
+        $gestor_pct = $team->default_split_gestor_pct;
+        $aff_pct = $team->default_split_affiliate_pct;
     } else {
         $level = 'global_default';
         // PlatformLimits define default da plataforma

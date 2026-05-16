@@ -253,7 +253,7 @@
   - `2026_05_15_101400_create_wallets_table.php` → `app/Models/Wallet.php` (com método `balances()` derivado)
   - `2026_05_15_101500_create_wallet_entries_table.php` → `app/Models/WalletEntry.php` (append-only, sem `updated_at`)
 - [ ] T116 [P] [US5] Policies `WalletPolicy`, `PaymentSplitPolicy`, `WalletEntryPolicy`.
-- [ ] T117 [US5] Action `app/Actions/Payments/ResolveSplit.php` implementando exatamente o pseudo-código de [contracts/payment-split-resolution.md](./contracts/payment-split-resolution.md) usando `brick/money` allocate.
+- [ ] T117 [US5] Action `app/Actions/Payments/ResolveSplit.php` implementando exatamente o pseudo-código de [contracts/payment-split-resolution.md](./contracts/payment-split-resolution.md) usando `brick/money` allocate. **Depende de T201** (colunas `default_split_*_pct` no `teams`) — o nível 2 de precedência lê dessas colunas no Team do Gestor de origem.
 - [ ] T118 [US5] Action `app/Actions/Payments/CreatePendingWalletEntries.php` que para cada PaymentSplit cria `WalletEntry direction='credit' status='pending' pending_until=confirmed_at+7d`.
 - [ ] T119 [P] [US5] Event `app/Events/PaymentConfirmed` + Listener `app/Listeners/Payments/ResolveSplitListener.php` (síncrono, dentro da mesma transação do webhook job).
 - [ ] T120 [P] [US5] Listener `app/Listeners/Payments/CreatePendingWalletEntriesListener.php` (também síncrono).
@@ -543,14 +543,15 @@ Task: ResolveSplit action (T117)
 - [ ] T198 [P] Feature test `tests/Feature/Roles/EnforceRoleCombinationTest.php` cobrindo: (a) tentar promover Gestor a SuperAdmin é bloqueado; (b) atribuir Afiliado capability a um Gestor sem `affiliate_approved_dual_role` é bloqueado; (c) com flag true, é permitido; (d) audit log é gravado em cada denial. **Resolve issue G3 (FR-048). Executar junto com T197.**
 - [ ] T199 Middleware `app/Http/Middleware/EnsureTwoFactorActive.php` que rejeita request com 403 + redirect para `/profile/two-factor-authentication` quando `auth()->user()->two_factor_confirmed_at` é null e a rota carrega o middleware. Registrar em `bootstrap/app.php` como alias `2fa`. Aplicar nas Filament `WithdrawalResource` actions (Settle/Reject), `CouponResource` (criação com split custom), e nas Livewire actions de saque. **Resolve issue G4 (FR-005). Executar junto com Foundational T026 (antes de US5/US6).**
 - [ ] T200 [P] Feature test `tests/Feature/TwoFactor/EnforceTwoFactorOnWalletAffectingActionsTest.php` cobrindo: (a) `SettleWithdrawal` action falha sem 2FA (`SuperAdmin sem 2FA`); (b) criar Coupon com split custom falha sem 2FA; (c) `RequestWithdrawal` falha sem 2FA (já coberto por T130 — afirmar coexistência). **Resolve issue G4 amplo (FR-005 cobertura de todas as portas, não só withdrawal). Executar junto com US5/US6.**
+- [ ] T201 Migration `2026_05_16_100000_add_default_split_to_teams_table.php` adicionando 3 colunas `default_split_super_admin_pct`, `default_split_gestor_pct`, `default_split_affiliate_pct` (smallint nullable, check 0..100 individual + check composta: ou todas NULL ou todas NOT NULL com soma = 100). Action `app/Actions/Admin/SetGestorDefaultSplit.php` para Gestor configurar via Filament + Filament `app/Filament/Gestor/Pages/DefaultSplitSettings.php` (com `EnsureTwoFactorActive` middleware, FR-005). Atualizar `Team` model com cast + relacionamento. **Resolve issue G11 (FR-025 nível 2 sem storage). Executar ANTES de T117 (ResolveSplit depende disso) — alinhar com Foundational ou início de US5.**
 
-**Checkpoint Hygiene**: os 4 HIGH issues do análise estão fechados; spec/plan/tasks consistentes. Pode ir para `/speckit-implement` com segurança.
+**Checkpoint Hygiene**: os 4 HIGH issues + G11 do análise estão fechados; spec/plan/tasks/contracts consistentes. Pode ir para `/speckit-implement` com segurança.
 
 ---
 
 ## Resumo
 
-- **Total**: 200 tasks numeradas (T001..T200).
+- **Total**: 201 tasks numeradas (T001..T201).
 - **Setup**: 9 tasks (T001-T009).
 - **Foundational**: 19 tasks (T010-T028).
 - **US1 (P1, MVP)**: 16 tasks (T029-T044) — 7 testes + 9 implementação.
@@ -563,4 +564,4 @@ Task: ResolveSplit action (T117)
 - **US8 (P3)**: 9 tasks (T159-T167) — 4 testes + 5 implementação.
 - **US9 (P3)**: 3 tasks (T168-T170) — 2 testes + 1 implementação.
 - **Polish (LGPD + cross-cutting)**: 25 tasks (T171-T195).
-- **Post-Analyze Hygiene** (fecha G1-G4 do `/speckit-analyze`): 5 tasks (T196-T200). Cada uma anotada com a fase em que deve ser executada (T196 = Polish; T197/T198 = Foundational; T199 = Foundational; T200 = US5/US6).
+- **Post-Analyze Hygiene** (fecha G1-G4 + G11 do `/speckit-analyze`): 6 tasks (T196-T201). Cada uma anotada com a fase em que deve ser executada (T196 = Polish; T197/T198 = Foundational; T199 = Foundational; T200 = US5/US6; **T201 = antes de T117 / início de US5** — pré-requisito do split per-Gestor).
