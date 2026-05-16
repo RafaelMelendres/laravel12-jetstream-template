@@ -10,7 +10,22 @@ abaixo). Itens aparecem ordenados por severidade × proximidade.
 
 ---
 
-## R15 — Spatie Permission `'teams' => false` por padrão
+## ~~R15 — Spatie Permission `'teams' => false` por padrão~~ (FECHADO em Phase 2 Commit 1 + Commit 3)
+
+**Resolução**: `'teams' => true` ativado em `config/permission.php` ANTES de
+a migration Spatie rodar. Resultado: as tabelas `roles`, `model_has_roles`
+e `model_has_permissions` carregam `team_id`. Assignments são per-team
+(`model_has_roles.team_id` é NOT NULL e parte da PK composta — Spatie força
+isso).
+
+**Implicação documentada**: `super_admin` é assinado ao SuperAdmin via
+`team_id = Matriz.id` em vez de globalmente. Checks de autorização em código
+da app DEVEM usar `$user->is_super_admin` (flag boolean) como canônico, NÃO
+`$user->hasRole('super_admin')` — pois `hasRole` requer contexto de team
+explícito (via `PermissionRegistrar::setPermissionsTeamId`). A role Spatie
+serve para agrupar permissões; o check de SuperAdmin é o flag.
+
+**Histórico (preservado para auditoria)**:
 
 **Severidade**: MEDIUM
 **Janela de fix**: **OBRIGATÓRIO em T019** (RolesAndPermissionsSeeder, Phase 2)

@@ -2,22 +2,22 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Order is significant:
+     *  1. PlatformLimit defaults (no deps).
+     *  2. Roles + Permissions definitions (no deps).
+     *  3. Matriz + SuperAdmin (depends on roles existing).
      */
     public function run(): void
     {
-        // User::factory(10)->withPersonalTeam()->create();
-
-        User::factory()->withPersonalTeam()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            PlatformLimitSeeder::class,
+            RolesAndPermissionsSeeder::class,
+            MatrizTeamSeeder::class,
         ]);
     }
 }
