@@ -1,0 +1,12 @@
+Financial test suite — placeholder.
+
+Os testes desta suite tocam features Postgres-específicas (JSONB, partial
+indexes, check constraints compostas, brick/money allocate) que SQLite
+in-memory não cobre. São migrados pra cá ao longo de US5 (T107-T114) e
+US6 (T125-T135). Rodar com:
+
+    php artisan test --configuration phpunit.financial.xml
+
+Não apagar este arquivo. Quando os primeiros testes financeiros forem
+criados, ele pode ser removido — antes disso, é o que mantém phpunit.xml
+funcional ao executar `php artisan test` sem filtro.
