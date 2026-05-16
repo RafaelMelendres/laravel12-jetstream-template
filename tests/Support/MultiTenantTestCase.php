@@ -67,4 +67,34 @@ abstract class MultiTenantTestCase extends TestCase
 
         return $ctx;
     }
+
+    /**
+     * Idempotent Matriz fixture: ensures exactly one is_matriz=true team
+     * exists in the DB and returns it. Owner is a fresh SuperAdmin user
+     * (not authenticated by default).
+     *
+     * Tests that need the Matriz binding (US1 ResolveSignupTag, US8
+     * migration to Matriz) call this in setUp or per-test.
+     */
+    protected function freshMatriz(): Team
+    {
+        $existing = Team::query()->withoutGlobalScope('current_team')
+            ->where('is_matriz', true)
+            ->first();
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $superAdmin = User::factory()->create([
+            'name' => 'Matriz SuperAdmin',
+            'is_super_admin' => true,
+        ]);
+
+        return Team::factory()->create([
+            'user_id' => $superAdmin->id,
+            'name' => 'Matriz',
+            'personal_team' => false,
+            'is_matriz' => true,
+        ]);
+    }
 }
