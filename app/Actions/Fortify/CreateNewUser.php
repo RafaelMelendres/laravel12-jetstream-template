@@ -2,7 +2,7 @@
 
 namespace App\Actions\Fortify;
 
-use App\Actions\Audit\RecordAuditEntry;
+use App\Actions\TenantBinding\AttachUserToResolvedTenant;
 use App\Actions\TenantBinding\ResolveSignupTag;
 use App\Actions\TenantBinding\SignupTagResolution;
 use App\Models\Team;
@@ -53,19 +53,7 @@ class CreateNewUser implements CreatesNewUsers
             ]);
 
             $this->createPersonalTeam($user);
-            $this->attachToResolvedTeam($user, $resolution);
-
-            RecordAuditEntry::run(
-                event: 'user.signup_tag_resolved',
-                subject: $user,
-                causer: $user,
-                properties: [
-                    'tag_source' => $resolution->source,
-                    'original_tag_id' => $resolution->original_tag_id,
-                    'bound_team_id' => $resolution->team_id,
-                    'affiliate_referrer_id' => $resolution->affiliate_referrer_id,
-                ],
-            );
+            AttachUserToResolvedTenant::run($user, $resolution);
 
             return $user;
         });
@@ -97,24 +85,5 @@ class CreateNewUser implements CreatesNewUsers
             'name' => explode(' ', $user->name, 2)[0]."'s Team",
             'personal_team' => true,
         ]));
-    }
-
-    /**
-     * Attach the user to the resolved tenant (Gestor or Matriz) and set
-     * current_team_id so they land inside that scope on first login.
-     */
-    protected function attachToResolvedTeam(User $user, SignupTagResolution $resolution): void
-    {
-        $team = Team::withoutGlobalScope('current_team')->findOrFail($resolution->team_id);
-
-        // If the resolved team is the user's own personal team (rare —
-        // would only happen if the personal-team row was created with the
-        // same id as Matriz, which is impossible because Matriz pre-exists),
-        // skip the pivot insert.
-        if ($team->user_id !== $user->id && ! $user->belongsToTeam($team)) {
-            $user->teams()->attach($team, ['role' => 'end_user']);
-        }
-
-        $user->forceFill(['current_team_id' => $team->id])->save();
     }
 }

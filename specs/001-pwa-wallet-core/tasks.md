@@ -86,8 +86,8 @@
 - [x] T031 [P] [US1] Feature test `tests/Feature/Onboarding/NoTagBindsUserToMatrizTest.php` (US1 #3).
 - [x] T032 [P] [US1] Feature test `tests/Feature/Onboarding/InvalidOrExpiredTagFallsBackToMatrizTest.php` (US1 #4).
 - [x] T033 [P] [US1] Feature test `tests/Feature/Onboarding/BlockedGestorTagFallsBackToMatrizTest.php` (edge case "Tag for a blocked Gestor").
-- [ ] T034 [P] [US1] Feature test `tests/Feature/Onboarding/SocialLoginGoogleTest.php` mockando Socialite (provider Google) — usuário novo + binding por cookie da tag.
-- [ ] T035 [P] [US1] Feature test `tests/Feature/Onboarding/SocialLoginAppleTest.php` analogamente para Apple via `socialiteproviders/apple`.
+- [x] T034 [P] [US1] Feature test `tests/Feature/Onboarding/SocialLoginGoogleTest.php` mockando Socialite (provider Google) — usuário novo + binding por cookie da tag.
+- [x] T035 [P] [US1] Feature test `tests/Feature/Onboarding/SocialLoginAppleTest.php` analogamente para Apple via `socialiteproviders/apple`.
 
 ### Implementation for User Story 1
 
@@ -95,8 +95,8 @@
 - [x] T037 [P] [US1] Criar `app/Actions/TenantBinding/ResolveSignupTag.php` que: lê código da URL, busca CampaignTag, valida não-expirada e Gestor não-bloqueado, retorna `('team_id', 'affiliate_referrer_id')`. Fallback Matriz silencioso.
 - [x] T038 [US1] Criar controller `app/Http/Controllers/SignupTagController.php` em `GET /signup/{code?}` que salva o resultado de `ResolveSignupTag` em cookie de sessão `signup_tag` e renderiza a view de cadastro existente (Jetstream).
 - [x] T039 [US1] Estender `app/Actions/Fortify/CreateNewUser.php` (já existe) para ler o cookie `signup_tag`, criar User, atribuir ao Team resolvido (via `Team::find()->users()->attach()` + `forceSwitchTeam()`), gravar `affiliate_referrer_id` quando aplicável, e gravar AuditLog `user_signup_tag_resolved`.
-- [ ] T040 [P] [US1] Criar `config/services.php` entries para `google` e `apple` (client id/secret/redirect) + registrar `SocialiteProviders\Apple\AppleExtendSocialite` no `app/Providers/AppServiceProvider.php::boot()`.
-- [ ] T041 [P] [US1] Criar controller `app/Http/Controllers/SocialLoginController.php` com métodos `redirect($provider)` e `callback($provider)` honrando o cookie `signup_tag` para o binding. Rotas: `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`.
+- [x] T040 [P] [US1] Criar `config/services.php` entries para `google` e `apple` (client id/secret/redirect) + registrar `SocialiteProviders\Apple\AppleExtendSocialite` no `app/Providers/AppServiceProvider.php::boot()`.
+- [x] T041 [P] [US1] Criar controller `app/Http/Controllers/SocialLoginController.php` com métodos `redirect($provider)` e `callback($provider)` honrando o cookie `signup_tag` para o binding. Rotas: `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`.
 - [ ] T042 [P] [US1] Atualizar views Blade da Jetstream `resources/views/auth/login.blade.php` e `register.blade.php` para mostrar botões "Continuar com Google" / "Continuar com Apple". Usar Pennant flag `social-login` (configurar em `app/Pennant/features.php`) para gating gradual.
 - [ ] T043 [US1] Criar `app/Filament/SuperAdmin/Resources/CampaignTagResource.php` (CRUD para SuperAdmin) e `app/Filament/Gestor/Resources/CampaignTagResource.php` (Gestor só vê suas próprias tags). Inclui actions "Copiar link" e "Compartilhar".
 - [x] T044 [US1] Criar policy `app/Policies/CampaignTagPolicy.php` cobrindo: Gestor cria/edita só tags do seu team; SuperAdmin cria/edita global; Afiliado pode emitir tags ligadas ao próprio `user_id` (capability check via spatie/permission `issue_coupon`/`issue_tag`).

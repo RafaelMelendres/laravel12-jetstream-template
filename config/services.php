@@ -35,4 +35,24 @@ return [
         ],
     ],
 
+    /*
+    | Socialite — Google (FR-002 + research D-05).
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    /*
+    | Socialite — Apple Sign In (FR-002 + research D-05).
+    | Uses socialiteproviders/apple. Registered in AppServiceProvider boot
+    | via the SocialiteWasCalled event.
+    */
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),
+        'client_secret' => env('APPLE_CLIENT_SECRET'),
+        'redirect' => env('APPLE_REDIRECT_URI'),
+    ],
+
 ];

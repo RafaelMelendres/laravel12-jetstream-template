@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PwaManifestController;
 use App\Http\Controllers\SignupTagController;
+use App\Http\Controllers\SocialLoginController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -14,6 +15,14 @@ Route::get('/', function () {
 Route::get('/signup/{code?}', SignupTagController::class)
     ->where('code', '[A-Za-z0-9\-_]+')
     ->name('signup.tag');
+
+// Social login (FR-002, US1 T034 + T035).
+Route::get('/oauth/{provider}/redirect', [SocialLoginController::class, 'redirect'])
+    ->where('provider', 'google|apple')
+    ->name('oauth.redirect');
+Route::get('/oauth/{provider}/callback', [SocialLoginController::class, 'callback'])
+    ->where('provider', 'google|apple')
+    ->name('oauth.callback');
 
 // PWA — tenant-aware manifest + service worker (T027).
 Route::get('/manifest.webmanifest', PwaManifestController::class)
