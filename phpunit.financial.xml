@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    phpunit.financial.xml — config alternativo para a suite "Financial" rodar
+    contra Postgres real (Supabase dev OU container Postgres efêmero).
+    Constitution Principle VI (PostgreSQL Data Integrity) + Principle III
+    (Test-First, NON-NEGOTIABLE).
+
+    Uso:
+      php artisan test --configuration phpunit.financial.xml
+      php artisan test --configuration phpunit.financial.xml --filter=SplitResolution
+
+    O DB de testes financeiros deve ser SEPARADO do dev (não usar a mesma
+    instância Supabase do APP_ENV=local). Para Supabase, criar um segundo
+    projeto `wallet-core-test`. As env vars abaixo (DB_HOST, DB_USERNAME,
+    DB_PASSWORD) DEVEM ser fornecidas em runtime — ou via .env.testing
+    (gitignored), OU exportadas no shell antes do `php artisan test`.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Financial">
+            <directory>tests/Feature/Financial</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="pgsql"/>
+        <!-- DB_HOST / DB_PORT / DB_DATABASE / DB_USERNAME / DB_PASSWORD
+             devem vir do .env.testing OU do shell. Não hardcodar aqui. -->
+        <env name="DB_SSLMODE" value="require"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

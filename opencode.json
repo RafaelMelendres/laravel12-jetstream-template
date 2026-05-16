@@ -5,8 +5,9 @@
             "type": "local",
             "enabled": true,
             "command": [
-                "php",
-                "artisan",
+                "wsl.exe",
+                "/usr/bin/php8.4",
+                "/home/melendres/laravel12-jetstream-template/artisan",
                 "boost:mcp"
             ]
         }

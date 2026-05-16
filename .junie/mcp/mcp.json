@@ -1,9 +1,10 @@
 {
     "mcpServers": {
         "laravel-boost": {
-            "command": "/Users/luizeof/Library/Application Support/Herd/bin/php83",
+            "command": "wsl.exe",
             "args": [
-                "/Users/luizeof/Github/Laravel12JetstreamStarter/artisan",
+                "/usr/bin/php8.4",
+                "/home/melendres/laravel12-jetstream-template/artisan",
                 "boost:mcp"
             ]
         }

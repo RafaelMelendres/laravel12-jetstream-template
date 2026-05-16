@@ -31,15 +31,15 @@
 
 **Purpose**: Inicialização do projeto, dependências, configuração de ambiente.
 
-- [ ] T001 Adicionar dependências do Phase 0 com `composer require laravel/socialite socialiteproviders/apple laravel/horizon spatie/laravel-permission brick/money spatie/laravel-pdf spatie/laravel-activitylog` e atualizar `composer.json` / `composer.lock`.
-- [ ] T002 [P] Publicar configs e migrations vendor: `php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"`, `--provider="Spatie\Activitylog\ActivitylogServiceProvider" --tag="activitylog-migrations"`, `--provider="Spatie\LaravelPdf\PdfServiceProvider"`.
-- [ ] T003 [P] Instalar Horizon: `php artisan horizon:install` e revisar `config/horizon.php` para usar driver `database` em local / `redis` em produção.
-- [ ] T004 [P] Criar `config/asaas.php` com `base_url`, `api_key`, `webhook_secret`, todos lidos de env via `env()` (apenas dentro do config).
-- [ ] T005 [P] Criar `config/pwa.php` (manifest defaults) e `config/lgpd.php` (`anonymization_deadline_days = 15`, `financial_retention_years = 5`).
-- [ ] T006 [P] Atualizar `.env.example` com bloco Asaas/Socialite/LGPD conforme [quickstart.md §4](./quickstart.md).
-- [ ] T007 Refresh do Laravel Boost foundational context (`php artisan boost:install` ou re-run do snapshot) para alinhar CLAUDE.md com `livewire/livewire ^4.1`, `tailwindcss ^4.2`, `filament/* ^5.2`. Confirma TODOs da constitution Sync Impact Report.
-- [ ] T008 Configurar `bootstrap/providers.php` para registrar os futuros `FilamentSuperAdminPanelProvider` e `FilamentGestorPanelProvider` (a serem criados na Phase 2). Comentar como pendente até T024.
-- [ ] T009 [P] Adicionar suporte a SQLite-em-memória para testes não-financeiros e Postgres para testes financeiros: configurar `phpunit.xml` com `<server name="DB_CONNECTION" value="pgsql"/>` para suite "financial" e SQLite para "feature_quick".
+- [x] T001 Adicionar dependências do Phase 0 com `composer require laravel/socialite socialiteproviders/apple laravel/horizon spatie/laravel-permission brick/money spatie/laravel-pdf spatie/laravel-activitylog` e atualizar `composer.json` / `composer.lock`.
+- [x] T002 [P] Publicar configs e migrations vendor: `php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"`, `--provider="Spatie\Activitylog\ActivitylogServiceProvider" --tag="activitylog-migrations"`, `--provider="Spatie\LaravelPdf\PdfServiceProvider"`.
+- [x] T003 [P] Instalar Horizon: `php artisan horizon:install` e revisar `config/horizon.php` para usar driver `database` em local / `redis` em produção.
+- [x] T004 [P] Criar `config/asaas.php` com `base_url`, `api_key`, `webhook_secret`, todos lidos de env via `env()` (apenas dentro do config).
+- [x] T005 [P] Criar `config/pwa.php` (manifest defaults) e `config/lgpd.php` (`anonymization_deadline_days = 15`, `financial_retention_years = 5`).
+- [x] T006 [P] Atualizar `.env.example` com bloco Asaas/Socialite/LGPD conforme [quickstart.md §4](./quickstart.md).
+- [x] T007 Refresh do Laravel Boost foundational context (`php artisan boost:install` ou re-run do snapshot) para alinhar CLAUDE.md com `livewire/livewire ^4.1`, `tailwindcss ^4.2`, `filament/* ^5.2`. Confirma TODOs da constitution Sync Impact Report.
+- [x] T008 Configurar `bootstrap/providers.php` para registrar os futuros `FilamentSuperAdminPanelProvider` e `FilamentGestorPanelProvider` (a serem criados na Phase 2). Comentar como pendente até T024.
+- [x] T009 [P] Adicionar suporte a SQLite-em-memória para testes não-financeiros e Postgres para testes financeiros: configurar `phpunit.xml` com `<server name="DB_CONNECTION" value="pgsql"/>` para suite "financial" e SQLite para "feature_quick".
 
 ---
 

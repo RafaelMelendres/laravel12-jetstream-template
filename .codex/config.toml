@@ -1,4 +1,4 @@
 [mcp_servers.laravel-boost]
-command = "php"
-args = ["artisan", "boost:mcp"]
-cwd = "/Users/luizeof/Github/Laravel12JetstreamStarter"
+command = "wsl.exe"
+args = ["/usr/bin/php8.4", "/home/melendres/laravel12-jetstream-template/artisan", "boost:mcp"]
+cwd = "/home/melendres/laravel12-jetstream-template"

@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.3",
         "archtechx/laravel-seo": "^0.10.3",
+        "brick/money": "^0.11.2",
         "filament/actions": "^5.2",
         "filament/forms": "^5.2",
         "filament/infolists": "^5.2",
@@ -15,11 +16,17 @@
         "filament/tables": "^5.2",
         "laravel/ai": "^0.2.0",
         "laravel/framework": "^12.0",
+        "laravel/horizon": "^5.46",
         "laravel/jetstream": "^5.3",
         "laravel/pennant": "^1.19",
         "laravel/sanctum": "^4.0",
+        "laravel/socialite": "^5.27",
         "laravel/tinker": "^2.10.1",
-        "livewire/livewire": "^4.1"
+        "livewire/livewire": "^4.1",
+        "socialiteproviders/apple": "^5.10",
+        "spatie/laravel-activitylog": "^5.0",
+        "spatie/laravel-pdf": "^2.8",
+        "spatie/laravel-permission": "^7.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

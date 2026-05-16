@@ -4,12 +4,29 @@
          bootstrap="vendor/autoload.php"
          colors="true"
 >
+    <!--
+        Suites:
+        - "Unit"     : testes unitários puros (sem DB) — sempre SQLite quando tocar Eloquent.
+        - "Feature"  : testes funcionais que tocam o framework (HTTP, Livewire, autenticação).
+                       Default usa SQLite in-memory (env abaixo). Cobre 90%+ do app.
+        - "Financial": testes que dependem de features Postgres (JSONB, partial indexes,
+                       check constraints compostas — split de comissão, wallet, webhook).
+                       DEVEM rodar com phpunit.financial.xml apontando para Postgres real
+                       (Supabase dev OR container Postgres efêmero). Convenção:
+                       arquivo dentro de tests/Feature/Financial/, OU classe marcada com
+                       #[Group('financial')]. Constitution Principle III (NON-NEGOTIABLE)
+                       + Principle VI.
+    -->
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <exclude>tests/Feature/Financial</exclude>
+        </testsuite>
+        <testsuite name="Financial">
+            <directory>tests/Feature/Financial</directory>
         </testsuite>
     </testsuites>
     <source>
