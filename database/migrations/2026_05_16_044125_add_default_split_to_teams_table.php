@@ -31,45 +31,54 @@ return new class extends Migration
                 ->after('default_split_gestor_pct');
         });
 
-        DB::statement(
-            'ALTER TABLE teams ADD CONSTRAINT teams_default_split_sa_pct_range '.
-            'CHECK (default_split_super_admin_pct IS NULL OR (default_split_super_admin_pct >= 0 AND default_split_super_admin_pct <= 100))'
-        );
-        DB::statement(
-            'ALTER TABLE teams ADD CONSTRAINT teams_default_split_gestor_pct_range '.
-            'CHECK (default_split_gestor_pct IS NULL OR (default_split_gestor_pct >= 0 AND default_split_gestor_pct <= 100))'
-        );
-        DB::statement(
-            'ALTER TABLE teams ADD CONSTRAINT teams_default_split_affiliate_pct_range '.
-            'CHECK (default_split_affiliate_pct IS NULL OR (default_split_affiliate_pct >= 0 AND default_split_affiliate_pct <= 100))'
-        );
+        // ALTER TABLE ... ADD CONSTRAINT is PostgreSQL syntax. SQLite (used
+        // in fast feature tests) doesn't support adding constraints
+        // post-CREATE — invariants there are enforced at the application
+        // layer via Actions\Admin\SetGestorDefaultSplit. Production Postgres
+        // gets the belt-and-suspenders DB-level safety net.
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(
+                'ALTER TABLE teams ADD CONSTRAINT teams_default_split_sa_pct_range '.
+                'CHECK (default_split_super_admin_pct IS NULL OR (default_split_super_admin_pct >= 0 AND default_split_super_admin_pct <= 100))'
+            );
+            DB::statement(
+                'ALTER TABLE teams ADD CONSTRAINT teams_default_split_gestor_pct_range '.
+                'CHECK (default_split_gestor_pct IS NULL OR (default_split_gestor_pct >= 0 AND default_split_gestor_pct <= 100))'
+            );
+            DB::statement(
+                'ALTER TABLE teams ADD CONSTRAINT teams_default_split_affiliate_pct_range '.
+                'CHECK (default_split_affiliate_pct IS NULL OR (default_split_affiliate_pct >= 0 AND default_split_affiliate_pct <= 100))'
+            );
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE teams ADD CONSTRAINT teams_default_split_tri_state CHECK (
-                (
-                    default_split_super_admin_pct IS NULL
-                    AND default_split_gestor_pct IS NULL
-                    AND default_split_affiliate_pct IS NULL
+            DB::statement(<<<'SQL'
+                ALTER TABLE teams ADD CONSTRAINT teams_default_split_tri_state CHECK (
+                    (
+                        default_split_super_admin_pct IS NULL
+                        AND default_split_gestor_pct IS NULL
+                        AND default_split_affiliate_pct IS NULL
+                    )
+                    OR
+                    (
+                        default_split_super_admin_pct IS NOT NULL
+                        AND default_split_gestor_pct IS NOT NULL
+                        AND default_split_affiliate_pct IS NOT NULL
+                        AND default_split_super_admin_pct
+                            + default_split_gestor_pct
+                            + default_split_affiliate_pct = 100
+                    )
                 )
-                OR
-                (
-                    default_split_super_admin_pct IS NOT NULL
-                    AND default_split_gestor_pct IS NOT NULL
-                    AND default_split_affiliate_pct IS NOT NULL
-                    AND default_split_super_admin_pct
-                        + default_split_gestor_pct
-                        + default_split_affiliate_pct = 100
-                )
-            )
-        SQL);
+            SQL);
+        }
     }
 
     public function down(): void
     {
-        DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_tri_state');
-        DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_sa_pct_range');
-        DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_gestor_pct_range');
-        DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_affiliate_pct_range');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_tri_state');
+            DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_sa_pct_range');
+            DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_gestor_pct_range');
+            DB::statement('ALTER TABLE teams DROP CONSTRAINT IF EXISTS teams_default_split_affiliate_pct_range');
+        }
 
         Schema::table('teams', function (Blueprint $table) {
             $table->dropColumn([

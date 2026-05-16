@@ -21,6 +21,17 @@ class Team extends JetstreamTeam
     protected $fillable = [
         'name',
         'personal_team',
+        'is_matriz',
+        'is_blocked',
+        'blocked_at',
+        'blocked_reason',
+        'brand_primary_color',
+        'brand_secondary_color',
+        'brand_logo_path',
+        'support_whatsapp',
+        'default_split_super_admin_pct',
+        'default_split_gestor_pct',
+        'default_split_affiliate_pct',
     ];
 
     /**
@@ -43,6 +54,22 @@ class Team extends JetstreamTeam
     {
         return [
             'personal_team' => 'boolean',
+            'is_matriz' => 'boolean',
+            'is_blocked' => 'boolean',
+            'blocked_at' => 'datetime',
+            'default_split_super_admin_pct' => 'integer',
+            'default_split_gestor_pct' => 'integer',
+            'default_split_affiliate_pct' => 'integer',
         ];
+    }
+
+    /**
+     * True when this team carries a complete per-Gestor default split
+     * (FR-025 precedence level 2). The tri-state DB constraint guarantees
+     * either all three columns are set OR none are.
+     */
+    public function hasCustomDefaultSplit(): bool
+    {
+        return ! is_null($this->default_split_super_admin_pct);
     }
 }

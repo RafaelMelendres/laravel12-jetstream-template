@@ -4,12 +4,14 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
@@ -19,8 +21,19 @@ class User extends Authenticatable
     use HasFactory;
 
     use HasProfilePhoto;
-    use HasTeams;
+    /*
+     * Trait collision: Laravel\Jetstream\HasTeams and Spatie\Permission\HasRoles
+     * both define teams(). Jetstream's teams() is the canonical Eloquent
+     * relation we use everywhere ($user->teams, $user->currentTeam) — keep
+     * that one and alias Spatie's helper to spatieTeams() for the rare cases
+     * where we need to introspect the spatie/permission internals.
+     */
+    use HasRoles, HasTeams {
+        HasTeams::teams insteadof HasRoles;
+        HasRoles::teams as spatieTeams;
+    }
     use Notifiable;
+
     use TwoFactorAuthenticatable;
 
     /**
@@ -30,8 +43,16 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'pronouns',
+        'preferred_name',
         'email',
         'password',
+        'social_provider',
+        'social_subject_id',
+        'is_super_admin',
+        'is_affiliate',
+        'affiliate_approved_dual_role',
+        'affiliate_referrer_id',
     ];
 
     /**
@@ -44,6 +65,7 @@ class User extends Authenticatable
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',
+        'social_subject_id',
     ];
 
     /**
@@ -65,6 +87,46 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_super_admin' => 'boolean',
+            'is_affiliate' => 'boolean',
+            'affiliate_approved_dual_role' => 'boolean',
+            'anonymized_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The Afiliado who referred this user, if any (FR-003, US1).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function affiliateReferrer(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'affiliate_referrer_id');
+    }
+
+    /**
+     * SuperAdmin role check (Principle II canonical role).
+     */
+    public function isSuperAdmin(): bool
+    {
+        return (bool) $this->is_super_admin;
+    }
+
+    /**
+     * Afiliado capability check (research D-01 — capability, not a 4th role).
+     */
+    public function isAffiliate(): bool
+    {
+        return (bool) $this->is_affiliate;
+    }
+
+    /**
+     * Has 2FA been confirmed? Required by FR-005 for any wallet-affecting
+     * action and gated at the middleware layer (EnsureTwoFactorActive, T199).
+     */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return ! is_null($this->two_factor_confirmed_at);
     }
 }
