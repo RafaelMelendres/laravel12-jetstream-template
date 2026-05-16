@@ -1,11 +1,19 @@
 <?php
 
 use App\Http\Controllers\PwaManifestController;
+use App\Http\Controllers\SignupTagController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Tagged signup landing (US1, FR-003). Drops a cookie + redirects to
+// /register. The bare /signup variant (no code) still routes here so the
+// fallback-to-Matriz path is exercised consistently.
+Route::get('/signup/{code?}', SignupTagController::class)
+    ->where('code', '[A-Za-z0-9\-_]+')
+    ->name('signup.tag');
 
 // PWA — tenant-aware manifest + service worker (T027).
 Route::get('/manifest.webmanifest', PwaManifestController::class)

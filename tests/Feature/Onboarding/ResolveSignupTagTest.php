@@ -170,7 +170,12 @@ class ResolveSignupTagTest extends MultiTenantTestCase
 
     public function test_throws_when_matriz_is_missing(): void
     {
-        // No call to freshMatriz() — system invariant violation.
+        // TestCase::setUp seeds Matriz to mirror production reality. To
+        // exercise the invariant violation we explicitly delete it.
+        Team::withoutGlobalScope('current_team')
+            ->where('is_matriz', true)
+            ->delete();
+
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessageMatches('/Matriz team is missing/');
 

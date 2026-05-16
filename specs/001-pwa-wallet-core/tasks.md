@@ -82,7 +82,7 @@
 ### Tests for User Story 1 ⚠️ (escrever antes da implementação)
 
 - [x] T029 [P] [US1] Feature test `tests/Feature/Onboarding/GestorTagBindsUserToTenantTest.php` cobrindo Acceptance #1 da US1.
-- [ ] T030 [P] [US1] Feature test `tests/Feature/Onboarding/AffiliateTagRecordsReferrerAndAttachesMatrizTest.php` (US1 #2).
+- [x] T030 [P] [US1] Feature test `tests/Feature/Onboarding/AffiliateTagRecordsReferrerAndAttachesMatrizTest.php` (US1 #2).
 - [x] T031 [P] [US1] Feature test `tests/Feature/Onboarding/NoTagBindsUserToMatrizTest.php` (US1 #3).
 - [x] T032 [P] [US1] Feature test `tests/Feature/Onboarding/InvalidOrExpiredTagFallsBackToMatrizTest.php` (US1 #4).
 - [x] T033 [P] [US1] Feature test `tests/Feature/Onboarding/BlockedGestorTagFallsBackToMatrizTest.php` (edge case "Tag for a blocked Gestor").
@@ -93,8 +93,8 @@
 
 - [x] T036 [US1] Criar migration `2026_05_15_100000_create_campaign_tags_table.php` conforme [data-model.md §3](./data-model.md) + model `app/Models/CampaignTag.php` (`BelongsToCurrentTeam` aplicado seletivamente: SuperAdmin pode ver Matriz tags global) + factory.
 - [x] T037 [P] [US1] Criar `app/Actions/TenantBinding/ResolveSignupTag.php` que: lê código da URL, busca CampaignTag, valida não-expirada e Gestor não-bloqueado, retorna `('team_id', 'affiliate_referrer_id')`. Fallback Matriz silencioso.
-- [ ] T038 [US1] Criar controller `app/Http/Controllers/SignupTagController.php` em `GET /signup/{code?}` que salva o resultado de `ResolveSignupTag` em cookie de sessão `signup_tag` e renderiza a view de cadastro existente (Jetstream).
-- [ ] T039 [US1] Estender `app/Actions/Fortify/CreateNewUser.php` (já existe) para ler o cookie `signup_tag`, criar User, atribuir ao Team resolvido (via `Team::find()->users()->attach()` + `forceSwitchTeam()`), gravar `affiliate_referrer_id` quando aplicável, e gravar AuditLog `user_signup_tag_resolved`.
+- [x] T038 [US1] Criar controller `app/Http/Controllers/SignupTagController.php` em `GET /signup/{code?}` que salva o resultado de `ResolveSignupTag` em cookie de sessão `signup_tag` e renderiza a view de cadastro existente (Jetstream).
+- [x] T039 [US1] Estender `app/Actions/Fortify/CreateNewUser.php` (já existe) para ler o cookie `signup_tag`, criar User, atribuir ao Team resolvido (via `Team::find()->users()->attach()` + `forceSwitchTeam()`), gravar `affiliate_referrer_id` quando aplicável, e gravar AuditLog `user_signup_tag_resolved`.
 - [ ] T040 [P] [US1] Criar `config/services.php` entries para `google` e `apple` (client id/secret/redirect) + registrar `SocialiteProviders\Apple\AppleExtendSocialite` no `app/Providers/AppServiceProvider.php::boot()`.
 - [ ] T041 [P] [US1] Criar controller `app/Http/Controllers/SocialLoginController.php` com métodos `redirect($provider)` e `callback($provider)` honrando o cookie `signup_tag` para o binding. Rotas: `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`.
 - [ ] T042 [P] [US1] Atualizar views Blade da Jetstream `resources/views/auth/login.blade.php` e `register.blade.php` para mostrar botões "Continuar com Google" / "Continuar com Apple". Usar Pennant flag `social-login` (configurar em `app/Pennant/features.php`) para gating gradual.
