@@ -122,12 +122,12 @@
 - [ ] T051 [P] [US2] Feature test `tests/Feature/Engagement/TrophyAwardedOnFirstGoalTest.php` (FR-012).
 - [ ] T052 [P] [US2] Feature test `tests/Feature/Engagement/CaoDeGuardaAlertFiresAtThresholdTest.php` (FR-045).
 - [ ] T053 [P] [US2] Feature test `tests/Feature/Financial/PasswordResetSelfServiceTest.php` (FR-014; já coberto por Fortify — apenas confirmar funcionamento).
-- [ ] T054 [P] [US2] Feature test `tests/Feature/MultiTenant/UsuarioFinalCannotReadOtherTenantTransactionsTest.php` (cross-tenant denial obrigatório — Constitution I).
+- [x] T054 [P] [US2] Feature test `tests/Feature/MultiTenant/UsuarioFinalCannotReadOtherTenantTransactionsTest.php` (cross-tenant denial obrigatório — Constitution I).
 - [ ] T055 [P] [US2] Feature test `tests/Feature/Financial/SupportRequestRoutesToOwningGestorWhatsappTest.php` (FR-015).
 
 ### Implementation for User Story 2
 
-- [ ] T056 [P] [US2] Migrations + models + factories — em paralelo (arquivos distintos):
+- [x] T056 [P] [US2] Migrations + models + factories — em paralelo (arquivos distintos):
   - `2026_05_15_100200_create_goals_table.php` → `app/Models/Goal.php`
   - `2026_05_15_100300_create_emergency_reserves_table.php` → `app/Models/EmergencyReserve.php`
   - `2026_05_15_100400_create_parcelamento_groups_table.php` → `app/Models/ParcelamentoGroup.php`
@@ -137,7 +137,7 @@
   - `2026_05_15_100800_create_engagement_events_table.php` → `app/Models/EngagementEvent.php`
   - Categories: `2026_05_15_100050_create_categories_table.php` → `app/Models/Category.php`
   - Aplicar trait `BelongsToCurrentTeam` em todos. Money casts via `BrickMoneyCast`.
-- [ ] T057 [P] [US2] Policies em paralelo (arquivos distintos): `GoalPolicy`, `EmergencyReservePolicy`, `TransactionPolicy`, `ParcelamentoGroupPolicy`, `CategoryPolicy`. Cada policy retorna `false` em cross-tenant; valida `team_id == auth user current_team_id`.
+- [x] T057 [P] [US2] Policies em paralelo (arquivos distintos): `GoalPolicy`, `EmergencyReservePolicy`, `TransactionPolicy`, `ParcelamentoGroupPolicy`, `CategoryPolicy`. Cada policy retorna `false` em cross-tenant; valida `team_id == auth user current_team_id`.
 - [ ] T058 [US2] Criar `app/Actions/Onboarding/CompleteFirstGoalWizard.php` que cria primeira `Goal` + `EmergencyReserve` em transação, aplica `PlatformLimit('custom_categories_cap')`, dispara evento `GoalCreated`.
 - [ ] T059 [US2] Criar Livewire component `app/Livewire/Onboarding/FirstGoalWizard.php` + view Blade — wizard de 3 passos (perfil/pronouns, goal, reserva), com Pennant flag `onboarding-v2` para futuras variações A/B.
 - [ ] T060 [P] [US2] Criar Livewire components em paralelo: `app/Livewire/Goals/Manager.php`, `app/Livewire/Transactions/Editor.php` (com modal escolha "esta parcela / esta + futuras"), `app/Livewire/Simulator/PossoComprar.php`. Views Blade correspondentes.
